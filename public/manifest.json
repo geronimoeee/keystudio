@@ -1,0 +1,22 @@
+{
+    "name": "Key Studio Creative Universe",
+    "short_name": "Key Studio",
+    "description": "Portofolio inovatif kreator",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#0b0c10",
+    "theme_color": "#0b0c10",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "/images/keystudio-192.png",
+            "type": "image/png",
+            "sizes": "192x192"
+        },
+        {
+            "src": "/images/keystudio-512.png",
+            "type": "image/png",
+            "sizes": "512x512"
+        }
+    ]
+}
