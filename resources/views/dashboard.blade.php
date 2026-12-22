@@ -53,8 +53,7 @@
 
         <section class="bg-white border-4 border-black p-5 sm:p-6 shadow-[8px_8px_0px_0px_#000]">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-                <h2 class="font-black uppercase text-2xl"><i class="fa-solid fa-chart-area text-blue-600"></i> Analitik
-                    Portofolio</h2>
+                <h2 class="font-black uppercase text-2xl"><i class="fa-solid fa-chart-area text-blue-600"></i> Analitik Portofolio</h2>
                 <span
                     class="px-3 py-1 bg-blue-200 text-blue-900 border-2 border-black font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000]">7
                     hari terakhir</span>

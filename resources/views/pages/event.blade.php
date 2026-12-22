@@ -68,12 +68,10 @@
                         </div>
                         <div
                             class="mt-auto pt-6 border-t-8 border-black border-dashed flex flex-col sm:flex-row justify-between items-center gap-6">
-                            <div class="font-mono text-lg md:text-xl font-black tracking-[0.2em]">NO.
-                                {{ $e->starts_on->format('md') }}-{{ str_pad($e->id, 4, '0', STR_PAD_LEFT) }}</div>
+                            <div class="font-mono text-lg md:text-xl font-black tracking-[0.2em]">NO. {{ $e->starts_on->format('md') }}-{{ str_pad($e->id, 4, '0', STR_PAD_LEFT) }}</div>
                             @if ($e->link)
                                 <a href="{{ $e->link }}" target="_blank" rel="noopener"
-                                    class="w-full sm:w-auto px-8 py-4 bg-lime-400 text-black font-black text-xl uppercase border-4 border-black shadow-[6px_6px_0px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all text-center flex items-center justify-center gap-3">Tukar
-                                    Tiket <i class="fa-solid fa-ticket"></i></a>
+                                    class="w-full sm:w-auto px-8 py-4 bg-lime-400 text-black font-black text-xl uppercase border-4 border-black shadow-[6px_6px_0px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all text-center flex items-center justify-center gap-3">Tukar Tiket <i class="fa-solid fa-ticket"></i></a>
                             @endif
                         </div>
                     </div>

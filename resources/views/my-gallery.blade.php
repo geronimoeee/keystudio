@@ -12,8 +12,7 @@
                     karyamu. Maksimal {{ $max }} foto.</p>
             </div>
             <span
-                class="bg-yellow-300 border-2 border-black px-4 py-2.5 text-xs font-black shadow-[2px_2px_0px_0px_#000]">{{ $photos->count() }}
-                / {{ $max }} FOTO</span>
+                class="bg-yellow-300 border-2 border-black px-4 py-2.5 text-xs font-black shadow-[2px_2px_0px_0px_#000]">{{ $photos->count() }} / {{ $max }} FOTO</span>
         </div>
         <form method="POST" action="/kreator/photos" enctype="multipart/form-data"
             class="bg-white border-4 border-black p-6 shadow-[6px_6px_0px_0px_#000]">@csrf

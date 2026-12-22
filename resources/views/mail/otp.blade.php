@@ -67,8 +67,7 @@
                     <tr>
                         <td align="center" style="padding:32px 20px 28px;">
                             @if ($name)
-                                <div style="margin-bottom:6px; font-size:16px; font-weight:800; color:#4b5563;">Halo,
-                                    {{ $name }}!</div>
+                                <div style="margin-bottom:6px; font-size:16px; font-weight:800; color:#4b5563;">Halo, {{ $name }}!</div>
                             @endif
                             <img src="{{ $message->embed(public_path('images/mail-title-otp.png')) }}" width="440"
                                 alt="Ini kode rahasiamu"

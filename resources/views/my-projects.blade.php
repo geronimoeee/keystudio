@@ -6,8 +6,7 @@
                     class="inline-block bg-blue-400 text-white px-3 -rotate-2 shadow-[4px_4px_0px_0px_#000]">Saya</span></h1>
             <div class="mt-5 border-l-4 border-yellow-400 pl-4">
                 <p class="font-bold text-sm text-gray-600">Kelola portofolio digitalmu.</p>
-                <p class="mt-2 inline-block bg-black text-white text-[11px] font-black uppercase px-2 py-0.5">Total:
-                    {{ $total }} project</p>
+                <p class="mt-2 inline-block bg-black text-white text-[11px] font-black uppercase px-2 py-0.5">Total: {{ $total }} project</p>
             </div>
         </div>
         <a href="/kreator/projects/create"

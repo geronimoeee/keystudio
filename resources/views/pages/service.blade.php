@@ -207,8 +207,7 @@
                                 <div class="border-2 border-black p-4 bg-white">
                                     <div class="flex justify-between text-xs font-black uppercase">
                                         <span>{{ $review->user->name }}@if (in_array($review->user_id, $done))
-                                                <span class="ml-1 border border-black bg-lime-300 px-1 text-[9px]">Order
-                                                    selesai</span>
+                                                <span class="ml-1 border border-black bg-lime-300 px-1 text-[9px]">Order selesai</span>
                                             @endif
                                         </span><span>{{ str_repeat('⭐', $review->rating) }}</span></div>
                                     <p class="text-sm font-medium mt-2">{{ $review->body }}</p>
