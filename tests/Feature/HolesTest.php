@@ -6,8 +6,8 @@ use App\Models\Project;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\Vacancy;
+use App\Notifications\Activity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -100,7 +100,7 @@ class HolesTest extends TestCase
     {
         $maker = $this->person('Rina');
         $work = $this->work($maker);
-        $maker->notify(new App\Notifications\Activity('Budi menyukai Karya.', $work->url()));
+        $maker->notify(new Activity('Budi menyukai Karya.', $work->url()));
 
         $this->actingAs($this->owner())->delete('/admin/works/'.$work->id);
         $texts = $maker->notifications()->get()->pluck('data.text')->all();
@@ -159,5 +159,25 @@ class HolesTest extends TestCase
         $first = Vacancy::orderBy('id')->first();
         $this->actingAs($poster)->get($first->url())->assertSee('Lowongan nomor 1.')->assertDontSee('Lowongan nomor 12.')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+    }
+
+    public function test_failed_logins_do_not_block_the_password_reset(): void
+    {
+        foreach (range(1, 10) as $i) {
+            $this->post('/kreator/login', [])->assertRedirect();
+        }
+        $this->post('/kreator/login', [])->assertTooManyRequests();
+
+        $this->post('/kreator/forgot-password', ['email' => 'siapa@gmail.com'])->assertRedirect('/kreator/reset-password');
+    }
+
+    public function test_team_searches_do_not_block_an_email_change(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach (range(1, 6) as $i) {
+            $this->get('/kreator/creators?q=ab')->assertOk();
+        }
+
+        $this->post('/kreator/account/email', [])->assertSessionHasErrors('email');
     }
 }
