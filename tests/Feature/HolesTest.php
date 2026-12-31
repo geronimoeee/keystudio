@@ -161,7 +161,8 @@ class HolesTest extends TestCase
         }
         $first = Vacancy::orderBy('id')->first();
         $this->actingAs($poster)->get($first->url())->assertSee('Lowongan nomor 1.')->assertDontSee('Lowongan nomor 12.')
-            ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
     }
 
     public function test_failed_logins_do_not_block_the_password_reset(): void
