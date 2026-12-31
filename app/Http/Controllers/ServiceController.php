@@ -47,6 +47,8 @@ class ServiceController extends Controller
             $service->increment('views');
         }
 
+        User::loadXp([$service->user]);
+
         return view('pages.service', [
             'service' => $service->loadCount(['reviews', 'contacts'])->load(['user', 'reviews.user']),
             'similar' => Service::published()->with('user')->where('id', '!=', $service->id)->where('category', $service->category)->latest()->take(4)->get(),

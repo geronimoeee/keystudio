@@ -111,8 +111,11 @@ class Explore extends Component
             default => $query->latest(),
         };
 
+        $projects = $query->paginate(min(max($this->perPage, 12), 48));
+        User::loadXp($projects->pluck('user'));
+
         return view('livewire.explore', [
-            'projects' => $query->paginate(min(max($this->perPage, 12), 48)),
+            'projects' => $projects,
             'typeCounts' => Project::published()->selectRaw('type, count(*) as c')->groupBy('type')->orderByDesc('c')->pluck('c', 'type')->all(),
             'years' => Project::published()->selectRaw('year(created_at) as y')->distinct()->orderByDesc('y')->pluck('y'),
             'stats' => ['projects' => Project::published()->count(), 'users' => User::creators()->count(), 'views' => (int) Project::published()->sum('views')],

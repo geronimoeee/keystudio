@@ -5,6 +5,7 @@ use App\Models\Project;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -109,5 +110,49 @@ class RulesTest extends TestCase
         $this->get('/kreator/my-projects')->assertSee('Hapus permanen');
         $this->delete('/kreator/projects/'.$work->id)->assertRedirect('/kreator/my-projects');
         $this->assertSame(0, Project::count());
+    }
+
+    public function test_lists_do_not_query_more_as_members_join(): void
+    {
+        $star = User::factory()->create();
+        $join = function (int $people) use ($star): void {
+            foreach (User::factory()->count($people)->create() as $member) {
+                $star->followers()->attach($member);
+                $work = $member->projects()->make(['slug' => 'karya-'.$member->id, 'title' => 'Karya', 'type' => 'Web Application', 'category' => Project::CATEGORIES[0], 'summary' => 's', 'description' => 'd']);
+                $work->forceFill(['verified' => true])->save();
+            }
+        };
+        $queries = function (string $url): int {
+            DB::flushQueryLog();
+            $this->get($url)->assertOk();
+
+            return count(DB::getQueryLog());
+        };
+        $pages = ['/leaderboard', '/kreator', '/explore', '/u/'.$star->id];
+        DB::enableQueryLog();
+        // The first visit of the day also records a view.
+        array_map($queries, $pages);
+
+        $join(3);
+        $few = array_map($queries, $pages);
+        $join(6);
+
+        $this->assertSame($few, array_map($queries, $pages));
+    }
+
+    public function test_the_leaderboard_gives_each_member_their_own_xp(): void
+    {
+        [$maker, $fan, $writer] = User::factory()->count(3)->create();
+        $work = $maker->projects()->make(['slug' => 'karya', 'title' => 'Karya', 'type' => 'Web Application', 'category' => Project::CATEGORIES[0], 'summary' => 's', 'description' => 'd']);
+        $work->forceFill(['verified' => true])->save();
+        $work->likers()->attach([$fan->id, $maker->id]);
+        $work->reviews()->create(['user_id' => $writer->id, 'rating' => 5, 'body' => 'Bagus']);
+        foreach (range(1, 4) as $i) {
+            $writer->devlogs()->create(['category' => 'koding', 'body' => "Progres $i"]);
+        }
+
+        $people = $this->get('/leaderboard')->assertOk()->viewData('people');
+
+        $this->assertSame([$maker->id => 185, $writer->id => 65, $fan->id => 50], $people->mapWithKeys(fn (User $u) => [$u->id => $u->xp()])->all());
     }
 }

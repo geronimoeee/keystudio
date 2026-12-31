@@ -21,7 +21,7 @@ class DashboardController extends Controller
         $like = '%'.addcslashes($search, '%_\\').'%';
 
         return view('dashboard', [
-            'user' => $user,
+            'user' => $user->withXp(),
             'projects' => $user->projects()->forCard()->latest()->get(),
             'services' => $user->services()->with('contacts')->latest()->get(),
             'invites' => $user->invitedProjects()->where('draft', false)->with('user')->orderByPivot('accepted_at')->get(),

@@ -26,7 +26,6 @@
         if (auth()->user()->can('admin')) {
             $menu[] = ['Key Hub', 'fa-user-shield', '/admin', 'hover:bg-yellow-300'];
         }
-        $member = auth()->user();
         $plain = $here === '/kreator/profile';
     @endphp
     <aside

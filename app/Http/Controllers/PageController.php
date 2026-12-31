@@ -10,6 +10,7 @@ use App\Models\Service;
 use App\Models\User;
 use App\Support\Visits;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class PageController extends Controller
@@ -34,8 +35,11 @@ class PageController extends Controller
 
     public function leaderboard()
     {
+        $people = User::creators()->get(['id', 'name', 'headline', 'avatar', 'base_xp', 'bonus_xp']);
+        User::loadXp($people);
+
         return view('leaderboard', [
-            'people' => User::creators()->get()->sortByDesc(fn (User $u) => $u->xp())->take(100)->values(),
+            'people' => $people->sortByDesc(fn (User $u) => $u->xp())->take(100)->values(),
             'works' => Project::published()->forCard()->orderByDesc('likes_count')->orderByDesc('views')->take(12)->get(),
         ]);
     }
@@ -54,7 +58,10 @@ class PageController extends Controller
 
     public function profile(User $user)
     {
-        $people = fn ($relation) => $user->$relation()->get()->map(fn (User $u) => [
+        $followers = $user->followers()->get();
+        $following = $user->following()->get();
+        User::loadXp([$user, ...$followers, ...$following]);
+        $people = fn (Collection $users) => $users->map(fn (User $u) => [
             'id' => $u->id,
             'name' => $u->name,
             'headline' => $u->headline,
@@ -78,10 +85,10 @@ class PageController extends Controller
             'services' => $user->services()->when(! $allWorks, fn ($q) => $q->published())->latest()->get(),
             'photos' => $user->photos,
             'projects' => $projects,
-            'followers' => $people('followers'),
-            'following' => $people('following'),
-            'followerCount' => $user->followers()->count(),
-            'followingCount' => $user->following()->count(),
+            'followers' => $people($followers),
+            'following' => $people($following),
+            'followerCount' => $followers->count(),
+            'followingCount' => $following->count(),
             'likes' => $projects->sum('likes_count'),
             'views' => $projects->sum('views'),
         ]);

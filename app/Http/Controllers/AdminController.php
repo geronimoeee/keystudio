@@ -63,6 +63,8 @@ class AdminController extends Controller
                 ->latest('id')->paginate(15)->withQueryString()],
         };
 
+        User::loadXp($data['users'] ?? []);
+
         return view('admin', $data + compact('tab', 'search', 'status'));
     }
 

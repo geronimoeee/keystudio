@@ -4,8 +4,10 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -28,6 +30,9 @@ class User extends Authenticatable
     ];
 
     protected $fillable = ['name', 'email', 'password', 'gender', 'bio', 'avatar', 'cover', 'username', 'headline', 'socials', 'skills', 'open_to_collab', 'domicile', 'languages', 'experience', 'resume'];
+
+    /** Filled by loadXp(). */
+    private ?int $loadedXp = null;
 
     protected $hidden = ['password', 'remember_token', 'email', 'recovery_email'];
 
@@ -80,14 +85,6 @@ class User extends Authenticatable
         }
 
         return $streak;
-    }
-
-    /** XP from journal posts; only the first few each day count. */
-    public function devlogXp(): int
-    {
-        return (int) DB::table('devlogs')->where('user_id', $this->id)->pluck('created_at')
-            ->countBy(fn ($at) => substr((string) $at, 0, 10))
-            ->sum(fn ($count) => min($count, Devlog::DAILY_CAP) * Devlog::XP);
     }
 
     public function levelIcon(): string
@@ -204,11 +201,11 @@ class User extends Authenticatable
             ->orWhereHas('projects', fn ($p) => $p->published())->orWhereHas('services', fn ($s) => $s->published()));
     }
 
-    /** Likes, reviews or contacts other people left on this account's published items. */
-    private function received(string $table, string $items = 'projects', string $key = 'project_id')
+    /** Likes, reviews or contacts other people left on these accounts' published items. */
+    private static function received(array $ids, string $table, string $items = 'projects', string $key = 'project_id'): Builder
     {
         return DB::table($table)->join($items, "$items.id", '=', "$table.$key")
-            ->where("$items.user_id", $this->id)->where("$items.verified", true)->where("$table.user_id", '!=', $this->id);
+            ->whereIntegerInRaw("$items.user_id", $ids)->where("$items.verified", true)->whereColumn("$table.user_id", '!=', "$items.user_id");
     }
 
     /**
@@ -217,22 +214,64 @@ class User extends Authenticatable
      */
     public function xp(): int
     {
-        $base = $this->base_xp ?: 50 + $this->projects()->published()->count() * 100 + $this->services()->published()->count() * 50;
+        return $this->loadedXp ?? self::xpTotals(collect([$this]))[$this->id];
+    }
 
-        return $base + $this->received('likes')->count() * 10
-            + $this->received('reviews')->where('rating', '>=', 4)->count() * 25
-            + $this->received('service_reviews', 'services', 'service_id')->where('rating', '>=', 4)
-                ->whereExists(fn ($q) => $q->from('service_contacts as done')->whereColumn('done.service_id', 'service_reviews.service_id')
-                    ->whereColumn('done.user_id', 'service_reviews.user_id')->whereNotNull('done.completed_at'))->count() * 25
-            + $this->received('service_contacts', 'services', 'service_id')->whereNotNull('service_contacts.completed_at')->count() * 15
-            + $this->devlogXp() + (int) $this->bonus_xp;
+    /**
+     * Counts the XP of everyone on a page in one go, so a list does not query again for every person.
+     * Like loadCount(), it keeps the number on these models; a model loaded later counts afresh.
+     *
+     * @param  iterable<User>  $users
+     */
+    public static function loadXp(iterable $users): void
+    {
+        $users = collect([...$users]);
+        $totals = self::xpTotals($users);
+        $users->each(fn (User $u) => $u->loadedXp = $totals[$u->id]);
+    }
+
+    /** A copy that knows its XP, for pages that show the level several times. The signed-in user itself keeps counting afresh. */
+    public function withXp(): self
+    {
+        $copy = clone $this;
+        self::loadXp([$copy]);
+
+        return $copy;
+    }
+
+    /**
+     * @param  Collection<int, User>  $users
+     * @return array<int, int> user id => XP
+     */
+    private static function xpTotals(Collection $users): array
+    {
+        $ids = $users->pluck('id')->unique()->values()->all();
+        $count = fn (Builder $query, string $owner) => $query->selectRaw("$owner as owner, count(*) as total")->groupBy($owner)->pluck('total', 'owner');
+        $published = fn (string $table) => $count(DB::table($table)->whereIntegerInRaw('user_id', $ids)->where('verified', true), 'user_id');
+
+        $works = $published('projects');
+        $services = $published('services');
+        $likes = $count(self::received($ids, 'likes'), 'projects.user_id');
+        $goodReviews = $count(self::received($ids, 'reviews')->where('rating', '>=', 4), 'projects.user_id');
+        $goodServiceReviews = $count(self::received($ids, 'service_reviews', 'services', 'service_id')->where('rating', '>=', 4)
+            ->whereExists(fn ($q) => $q->from('service_contacts as done')->whereColumn('done.service_id', 'service_reviews.service_id')
+                ->whereColumn('done.user_id', 'service_reviews.user_id')->whereNotNull('done.completed_at')), 'services.user_id');
+        $orders = $count(self::received($ids, 'service_contacts', 'services', 'service_id')->whereNotNull('service_contacts.completed_at'), 'services.user_id');
+        // Only the first few journal posts of a day count.
+        $devlogs = DB::table('devlogs')->whereIntegerInRaw('user_id', $ids)->selectRaw('user_id, date(created_at) as day, count(*) as posts')
+            ->groupBy('user_id', 'day')->get()->groupBy('user_id')
+            ->map(fn (Collection $days) => $days->sum(fn ($day) => min($day->posts, Devlog::DAILY_CAP) * Devlog::XP));
+
+        return $users->mapWithKeys(fn (User $u) => [$u->id => (int) ($u->base_xp ?: 50 + $works->get($u->id, 0) * 100 + $services->get($u->id, 0) * 50)
+            + $likes->get($u->id, 0) * 10 + ($goodReviews->get($u->id, 0) + $goodServiceReviews->get($u->id, 0)) * 25
+            + $orders->get($u->id, 0) * 15 + $devlogs->get($u->id, 0) + (int) $u->bonus_xp])->all();
     }
 
     /** KeyCoins: work 25, service 15, like 5, check-ins and achievements, minus what was redeemed. */
     public function coins(): int
     {
         $earned = (int) $this->base_coins + $this->projects()->published()->count() * 25
-            + $this->services()->published()->count() * 15 + $this->received('likes')->count() * 5
+            + $this->services()->published()->count() * 15 + self::received([$this->id], 'likes')->count() * 5
             + (int) DB::table('checkins')->where('user_id', $this->id)->sum('coins')
             + (int) DB::table('achievements')->where('user_id', $this->id)->sum('coins');
 
