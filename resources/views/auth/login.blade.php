@@ -6,39 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Key Studio - Login</title>
     @verbatim
-
-
-
-
         <link rel="icon" type="image/svg+xml" href="/images/keystudio.svg">
         <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=outfit@500,700,900&display=swap"
             rel="stylesheet">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['"Outfit"', 'sans-serif'],
-                            display: ['"Clash Display"', 'sans-serif']
-                        },
-                        colors: {
-                            'gen-yellow': '#FFD600',
-                            'gen-pink': '#FF90E8',
-                            'gen-blue': '#2E9AFF',
-                            'gen-lime': '#ADFF02'
-                        },
-                        boxShadow: {
-                            'hard': '6px 6px 0px 0px #000000',
-                            'hard-sm': '3px 3px 0px 0px #000000'
-                        }
-                    }
-                }
-            }
-        </script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
 
     @endverbatim
+    @vite('resources/css/app.css')
 </head>
 
 <body
@@ -52,7 +26,7 @@
     </div>
     <div class="absolute bottom-10 right-10 w-32 h-32 bg-gen-blue border-4 border-black rotate-12 hidden md:block">
     </div>
-    <div class="w-full max-w-md bg-white border-4 border-black shadow-hard relative z-10">
+    <div class="w-full max-w-md bg-white border-4 border-black shadow-[6px_6px_0px_0px_#000] relative z-10">
         <div class="bg-black p-6 text-center border-b-4 border-black relative overflow-hidden group">
             <div
                 class="absolute top-0 left-0 w-full h-1 bg-gen-lime group-hover:h-full transition-all duration-500 opacity-20">
@@ -80,7 +54,7 @@
                     </label>
                     <input type="email" name="email" value="{{ old('email') }}" placeholder="nama@email.com"
                         required
-                        class="w-full bg-gray-50 border-4 border-black p-3 font-bold text-lg focus:outline-none focus:bg-white focus:shadow-hard-sm focus:-translate-y-1 transition-all placeholder-gray-400">
+                        class="w-full bg-gray-50 border-4 border-black p-3 font-bold text-lg focus:outline-none focus:bg-white focus:shadow-[3px_3px_0px_0px_#000] focus:-translate-y-1 transition-all placeholder-gray-400">
                 </div>
                 <div class="group">
                     <div class="flex justify-between items-end mb-2">
@@ -93,7 +67,7 @@
                         </a>
                     </div>
                     <input type="password" name="password" placeholder="••••••••" required
-                        class="w-full bg-gray-50 border-4 border-black p-3 font-bold text-lg focus:outline-none focus:bg-white focus:shadow-hard-sm focus:-translate-y-1 transition-all placeholder-gray-400">
+                        class="w-full bg-gray-50 border-4 border-black p-3 font-bold text-lg focus:outline-none focus:bg-white focus:shadow-[3px_3px_0px_0px_#000] focus:-translate-y-1 transition-all placeholder-gray-400">
                 </div>
                 <div class="flex items-center justify-between">
                     <label class="flex items-center gap-2 cursor-pointer select-none">
@@ -113,16 +87,16 @@
                             {{ $a }} + {{ $b }} =
                         </div>
                         <input type="number" name="captcha" placeholder="?" required
-                            class="w-full bg-white border-4 border-black p-3 text-xl font-black text-center focus:outline-none focus:bg-gray-100 focus:shadow-hard-sm focus:-translate-y-1 transition-all">
+                            class="w-full bg-white border-4 border-black p-3 text-xl font-black text-center focus:outline-none focus:bg-gray-100 focus:shadow-[3px_3px_0px_0px_#000] focus:-translate-y-1 transition-all">
                     </div>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-4">
                     <button type="submit"
-                        class="w-full sm:w-1/2 bg-black text-white font-black text-xl py-4 border-4 border-black hover:bg-gen-lime hover:text-black hover:shadow-hard transition-all uppercase tracking-widest flex items-center justify-center gap-2 group">
+                        class="w-full sm:w-1/2 bg-black text-white font-black text-xl py-4 border-4 border-black hover:bg-gen-lime hover:text-black hover:shadow-[6px_6px_0px_0px_#000] transition-all uppercase tracking-widest flex items-center justify-center gap-2 group">
                         GAS MASUK <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
                     </button>
                     <a href="/kreator/register"
-                        class="w-full sm:w-1/2 bg-gen-yellow text-black font-black text-xl py-4 border-4 border-black hover:bg-black hover:text-white hover:shadow-hard transition-all uppercase tracking-widest flex items-center justify-center gap-2 text-center">
+                        class="w-full sm:w-1/2 bg-gen-yellow text-black font-black text-xl py-4 border-4 border-black hover:bg-black hover:text-white hover:shadow-[6px_6px_0px_0px_#000] transition-all uppercase tracking-widest flex items-center justify-center gap-2 text-center">
                         <i class="fa-solid fa-user-plus"></i> DAFTAR
                     </a>
                 </div>

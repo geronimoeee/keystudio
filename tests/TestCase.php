@@ -7,7 +7,13 @@ use Illuminate\Http\UploadedFile;
 
 abstract class TestCase extends BaseTestCase
 {
-    //
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Tests read the pages, not the styling, so they run without npm run build.
+        $this->withoutVite();
+    }
+
     /** The starred fields of the upload form. */
     protected function workFields(): array
     {

@@ -82,7 +82,7 @@ KS
 <a href="/kreator/login" class="px-6 py-2 bg-black text-white font-black text-sm uppercase border-2 border-black shadow-hard hover:shadow-hard-hover hover:-translate-y-0.5 transition-all">
 LOGIN
 </a>
-<a href="/kreator/register" class="px-6 py-2 bg-gen-yellow text-black font-black text-sm uppercase border-2 border-black shadow-hard hover:shadow-hard-hover hover:-translate-y-0.5 transition-all hidden xl:block">
+<a href="/kreator/register" class="px-6 py-2 text-black font-black text-sm uppercase border-2 border-black shadow-hard hover:shadow-hard-hover hover:-translate-y-0.5 transition-all hidden xl:block">
 DAFTAR
 </a>
 @endauth

@@ -21,6 +21,10 @@ goto gagal
 "%MYSQL%\mysql.exe" -uroot -h127.0.0.1 -e "CREATE DATABASE IF NOT EXISTS keystudio" || goto gagal
 rem Seeder hanya mengisi data contoh kalau belum ada pengguna.
 "%PHP%" artisan migrate --seed || goto gagal
+rem Tampilan: susun ulang CSS supaya cocok dengan isi resources\views.
+where npm >nul 2>&1 || (echo Node.js tidak ditemukan. Pasang dulu dari https://nodejs.org & goto gagal)
+if not exist node_modules (call npm ci || goto gagal)
+call npm run build || goto gagal
 start "" http://127.0.0.1:8000
 "%PHP%" artisan serve
 goto :eof

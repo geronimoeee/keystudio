@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('partials.head')
     @livewireStyles
+    {{-- Last, so Tailwind wins from the styles above it. --}}
+    @vite('resources/css/app.css')
 </head>
 
 <body

@@ -6,39 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Key Studio - Lupa Password</title>
     @verbatim
-
-
-
-
         <link rel="icon" type="image/svg+xml" href="/images/keystudio.svg">
         <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=outfit@500,700,900&display=swap"
             rel="stylesheet">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['"Outfit"', 'sans-serif'],
-                            display: ['"Clash Display"', 'sans-serif']
-                        },
-                        colors: {
-                            'gen-yellow': '#FFD600',
-                            'gen-pink': '#FF90E8',
-                            'gen-blue': '#2E9AFF',
-                            'gen-lime': '#ADFF02'
-                        },
-                        boxShadow: {
-                            'hard': '6px 6px 0px 0px #000000',
-                            'hard-sm': '3px 3px 0px 0px #000000'
-                        }
-                    }
-                }
-            }
-        </script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
 
     @endverbatim
+    @vite('resources/css/app.css')
 </head>
 
 <body
@@ -47,7 +21,7 @@
     <div class="absolute inset-0 opacity-10 pointer-events-none"
         style="background-image: radial-gradient(#000 2px, transparent 2px); background-size: 30px 30px;">
     </div>
-    <div class="w-full max-w-md bg-white border-4 border-black shadow-hard relative z-10">
+    <div class="w-full max-w-md bg-white border-4 border-black shadow-[6px_6px_0px_0px_#000] relative z-10">
         <div class="bg-black p-6 text-center border-b-4 border-black relative overflow-hidden group">
             <div
                 class="absolute top-0 left-0 w-full h-1 bg-gen-blue group-hover:h-full transition-all duration-500 opacity-20">
@@ -78,10 +52,10 @@
                     </label>
                     <input type="email" name="email" value="{{ old('email') }}" placeholder="nama@email.com"
                         required autofocus
-                        class="w-full bg-gray-50 border-4 border-black p-3 font-bold text-lg focus:outline-none focus:bg-white focus:shadow-hard-sm focus:-translate-y-1 transition-all placeholder-gray-400">
+                        class="w-full bg-gray-50 border-4 border-black p-3 font-bold text-lg focus:outline-none focus:bg-white focus:shadow-[3px_3px_0px_0px_#000] focus:-translate-y-1 transition-all placeholder-gray-400">
                 </div>
                 <button type="submit"
-                    class="w-full bg-black text-white font-black text-xl py-4 border-4 border-transparent hover:bg-gen-blue hover:text-black hover:border-black hover:shadow-hard transition-all uppercase tracking-widest flex items-center justify-center gap-2 group">
+                    class="w-full bg-black text-white font-black text-xl py-4 border-4 border-transparent hover:bg-gen-blue hover:text-black hover:border-black hover:shadow-[6px_6px_0px_0px_#000] transition-all uppercase tracking-widest flex items-center justify-center gap-2 group">
                     <i
                         class="fa-solid fa-paper-plane group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform"></i>
                     KIRIM KODE OTP
