@@ -155,4 +155,15 @@ class RulesTest extends TestCase
 
         $this->assertSame([$maker->id => 185, $writer->id => 65, $fan->id => 50], $people->mapWithKeys(fn (User $u) => [$u->id => $u->xp()])->all());
     }
+
+    public function test_a_link_on_another_site_does_not_count_as_a_contact(): void
+    {
+        $seller = User::factory()->create();
+        $service = $seller->services()->make(['slug' => 'jasa', 'title' => 'Jasa', 'category' => 'jasa_web', 'price_type' => 'fixed', 'price' => 1000, 'description' => 'd', 'whatsapp' => '081234567890']);
+        $service->forceFill(['verified' => true])->save();
+
+        $this->actingAs(User::factory()->create())->withHeader('Sec-Fetch-Site', 'cross-site')->get('/services/jasa/wa')->assertRedirect('https://wa.me/6281234567890');
+
+        $this->assertSame(0, $service->contacts()->count());
+    }
 }

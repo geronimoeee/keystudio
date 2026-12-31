@@ -7,6 +7,7 @@ use App\Models\Service;
 use App\Models\User;
 use App\Models\Vacancy;
 use App\Notifications\Activity;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -67,6 +68,8 @@ class HolesTest extends TestCase
 
         $this->post('/admin/works/'.$work->id.'/verify', ['on' => 1, 'seen' => $seen])->assertSessionHasErrors('seen');
         $this->assertFalse($work->fresh()->verified);
+        $this->post('/admin/works/'.$work->id.'/reject', ['note' => 'Kurang jelas', 'seen' => $seen])->assertSessionHasErrors('seen');
+        $this->assertNull($work->fresh()->review_note);
 
         $seen = $work->fresh()->fingerprint();
         $this->post('/admin/works/'.$work->id.'/verify', ['on' => 1, 'seen' => $seen])->assertSessionHasNoErrors();
@@ -179,5 +182,26 @@ class HolesTest extends TestCase
         }
 
         $this->post('/kreator/account/email', [])->assertSessionHasErrors('email');
+    }
+
+    public function test_two_accounts_cannot_hold_one_username(): void
+    {
+        User::factory()->create(['username' => 'rina']);
+
+        $this->expectException(UniqueConstraintViolationException::class);
+        User::factory()->create(['username' => 'rina']);
+    }
+
+    public function test_only_a_trusted_proxy_may_name_the_visitor(): void
+    {
+        $login = fn (int $i) => $this->withHeader('X-Forwarded-For', '203.0.113.'.$i)->post('/kreator/login', []);
+
+        foreach (range(1, 10) as $i) {
+            $login($i)->assertRedirect();
+        }
+        $login(11)->assertTooManyRequests();
+
+        config(['trustedproxy.proxies' => '127.0.0.1']);
+        $login(11)->assertRedirect();
     }
 }
