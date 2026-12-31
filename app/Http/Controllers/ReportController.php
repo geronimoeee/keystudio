@@ -29,7 +29,7 @@ class ReportController extends Controller
 
     public function profile(Request $request, User $user)
     {
-        return $this->store($request, $user->id, 'Profil ' . $user->name, '/u/' . $user->id);
+        return $this->store($request, $user->id, 'Profil '.$user->name, '/u/'.$user->id);
     }
 
     public function vacancy(Request $request, Vacancy $vacancy)
@@ -39,7 +39,7 @@ class ReportController extends Controller
 
     public function devlog(Request $request, Devlog $devlog)
     {
-        return $this->store($request, $devlog->user_id, 'Devlog ' . $devlog->user->name, $devlog->url());
+        return $this->store($request, $devlog->user_id, 'Devlog '.$devlog->user->name, $devlog->url());
     }
 
     private function store(Request $request, int $ownerId, string $title, string $url)

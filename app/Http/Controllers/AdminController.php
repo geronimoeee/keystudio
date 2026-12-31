@@ -4,17 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Devlog;
 use App\Models\Project;
-use App\Notifications\Activity;
 use App\Models\Report;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\ServiceReview;
-use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use App\Models\Vacancy;
+use App\Notifications\Activity;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use App\Models\Vacancy;
 use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
@@ -25,15 +25,15 @@ class AdminController extends Controller
     {
         $tab = in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'ringkasan';
         $search = trim((string) $request->query('q'));
-        $like = '%' . addcslashes($search, '%_\\') . '%';
+        $like = '%'.addcslashes($search, '%_\\').'%';
         $status = in_array($request->query('status'), ['pending', 'edited', 'published', 'rejected'], true) ? $request->query('status') : '';
 
-        $filter = fn($query) => $query
-            ->when($search !== '', fn($q) => $q->where('title', 'like', $like))
-            ->when($status === 'pending', fn($q) => $q->pending())
-            ->when($status === 'edited', fn($q) => $q->where('needs_recheck', true))
-            ->when($status === 'published', fn($q) => $q->published())
-            ->when($status === 'rejected', fn($q) => $q->where('verified', false)->whereNotNull('review_note'))
+        $filter = fn ($query) => $query
+            ->when($search !== '', fn ($q) => $q->where('title', 'like', $like))
+            ->when($status === 'pending', fn ($q) => $q->pending())
+            ->when($status === 'edited', fn ($q) => $q->where('needs_recheck', true))
+            ->when($status === 'published', fn ($q) => $q->published())
+            ->when($status === 'rejected', fn ($q) => $q->where('verified', false)->whereNotNull('review_note'))
             ->latest()->paginate(10)->withQueryString();
 
         $data = match ($tab) {
@@ -59,7 +59,7 @@ class AdminController extends Controller
             ],
             'lowongan' => ['vacancies' => Vacancy::with('user')->latest()->paginate(10)->withQueryString()],
             'pengguna' => ['users' => User::withCount(['projects', 'services'])
-                ->when($search !== '', fn($q) => $q->where(fn($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like)))
+                ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like)))
                 ->latest('id')->paginate(15)->withQueryString()],
         };
 
@@ -69,17 +69,17 @@ class AdminController extends Controller
     /** The newest things that happened, across the hub: [icon, text, link, time]. */
     private function activity(): Collection
     {
-        $take = fn($query) => $query->latest()->take(8)->get();
+        $take = fn ($query) => $query->latest()->take(8)->get();
 
         return collect()
-            ->concat($take(User::query())->map(fn($u) => ['fa-user-plus', $u->name . ' bergabung', '/u/' . $u->id, $u->created_at]))
-            ->concat($take(Project::with('user')->where('draft', false))->map(fn($p) => ['fa-layer-group', $p->user->name . ' mengunggah ' . $p->title, $p->url(), $p->created_at]))
-            ->concat($take(Service::with('user'))->map(fn($s) => ['fa-briefcase', $s->user->name . ' menawarkan ' . $s->title, $s->url(), $s->created_at]))
-            ->concat($take(Review::with(['user', 'project']))->map(fn($r) => ['fa-comment', $r->user->name . ' mengulas ' . $r->project->title, $r->project->url(), $r->created_at]))
-            ->concat($take(ServiceReview::with(['user', 'service']))->map(fn($r) => ['fa-comment', $r->user->name . ' mengulas ' . $r->service->title, $r->service->url(), $r->created_at]))
-            ->concat($take(Devlog::with('user'))->map(fn($d) => ['fa-code-branch', $d->user->name . ' menulis devlog', $d->url(), $d->created_at]))
-            ->concat($take(Vacancy::with('user'))->map(fn($v) => ['fa-bullhorn', $v->user->name . ' memasang lowongan ' . $v->title, $v->url(), $v->created_at]))
-            ->sortByDesc(fn($row) => $row[3])->take(8)->values();
+            ->concat($take(User::query())->map(fn ($u) => ['fa-user-plus', $u->name.' bergabung', '/u/'.$u->id, $u->created_at]))
+            ->concat($take(Project::with('user')->where('draft', false))->map(fn ($p) => ['fa-layer-group', $p->user->name.' mengunggah '.$p->title, $p->url(), $p->created_at]))
+            ->concat($take(Service::with('user'))->map(fn ($s) => ['fa-briefcase', $s->user->name.' menawarkan '.$s->title, $s->url(), $s->created_at]))
+            ->concat($take(Review::with(['user', 'project']))->map(fn ($r) => ['fa-comment', $r->user->name.' mengulas '.$r->project->title, $r->project->url(), $r->created_at]))
+            ->concat($take(ServiceReview::with(['user', 'service']))->map(fn ($r) => ['fa-comment', $r->user->name.' mengulas '.$r->service->title, $r->service->url(), $r->created_at]))
+            ->concat($take(Devlog::with('user'))->map(fn ($d) => ['fa-code-branch', $d->user->name.' menulis devlog', $d->url(), $d->created_at]))
+            ->concat($take(Vacancy::with('user'))->map(fn ($v) => ['fa-bullhorn', $v->user->name.' memasang lowongan '.$v->title, $v->url(), $v->created_at]))
+            ->sortByDesc(fn ($row) => $row[3])->take(8)->values();
     }
 
     public function verify(Project $project)
@@ -124,7 +124,7 @@ class AdminController extends Controller
     private function tellRemoved(Model $item, string $url): void
     {
         if (! $item->user->is(request()->user())) {
-            Activity::send($item->user, $item->title . ' dihapus oleh Key.', $url);
+            Activity::send($item->user, $item->title.' dihapus oleh Key.', $url);
         }
     }
 
@@ -163,7 +163,7 @@ class AdminController extends Controller
         }
         $item->forceFill(['verified' => $on, 'review_note' => null, 'needs_recheck' => false])->save();
         $this->log($item, $item->verified ? 'Diverifikasi' : 'Verifikasi dicabut');
-        Activity::send($item->user, $item->title . ($item->verified ? ' sudah diverifikasi dan tayang.' : ' dicabut verifikasinya.'), $item->url());
+        Activity::send($item->user, $item->title.($item->verified ? ' sudah diverifikasi dan tayang.' : ' dicabut verifikasinya.'), $item->url());
 
         return back()->with('ok', $item->verified ? 'Diverifikasi.' : 'Verifikasi dicabut.');
     }
@@ -173,7 +173,7 @@ class AdminController extends Controller
         $note = $request->validate(['note' => 'required|string|max:300'])['note'];
         $item->forceFill(['verified' => false, 'review_note' => $note, 'needs_recheck' => false])->save();
         $this->log($item, 'Ditolak', $note);
-        Activity::send($item->user, $item->title . ' ditolak: ' . $note, $item instanceof Service ? '/kreator/services' : '/kreator/my-projects');
+        Activity::send($item->user, $item->title.' ditolak: '.$note, $item instanceof Service ? '/kreator/services' : '/kreator/my-projects');
 
         return back()->with('ok', 'Ditolak, alasannya tampil di dashboard pembuat.');
     }

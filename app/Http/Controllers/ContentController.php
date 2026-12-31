@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Event;
+use App\Models\Reward;
 use App\Models\User;
 use App\Notifications\Activity;
-use App\Models\Reward;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -21,7 +21,7 @@ class ContentController extends Controller
         return match ($kind) {
             'articles' => ['label' => 'Artikel', 'model' => Article::class, 'fields' => [
                 'title' => ['Judul', 'text', 'required|string|max:200'],
-                'category' => ['Kategori', 'select', 'required|in:' . implode(',', Article::CATEGORIES), array_combine(Article::CATEGORIES, Article::CATEGORIES)],
+                'category' => ['Kategori', 'select', 'required|in:'.implode(',', Article::CATEGORIES), array_combine(Article::CATEGORIES, Article::CATEGORIES)],
                 'excerpt' => ['Ringkasan', 'text', 'required|string|max:300'],
                 'body' => ['Isi artikel', 'textarea', 'required|string|max:20000'],
                 'image' => ['Gambar (maks 2 MB)', 'file', self::IMAGE],
@@ -38,7 +38,7 @@ class ContentController extends Controller
             ]],
             'rewards' => ['label' => 'Hadiah', 'model' => Reward::class, 'fields' => [
                 'name' => ['Nama hadiah', 'text', 'required|string|max:100'],
-                'kind' => ['Jenis', 'select', 'required|in:' . implode(',', array_keys(Reward::KINDS)), Reward::KINDS],
+                'kind' => ['Jenis', 'select', 'required|in:'.implode(',', array_keys(Reward::KINDS)), Reward::KINDS],
                 'value' => ['Isi: warna (#ff00aa) untuk bingkai/nama, teks gelar, emoji pet, atau link unduhan', 'text', 'required|string|max:255'],
                 'cost' => ['Harga (KeyCoins)', 'number', 'required|integer|min:1|max:1000000'],
                 'description' => ['Deskripsi', 'text', 'required|string|max:300'],
@@ -63,7 +63,7 @@ class ContentController extends Controller
     public function save(Request $request, string $kind, ?int $id = null)
     {
         $config = $this->kind($kind);
-        $rules = array_map(fn($f) => explode('|', $f[2]), $config['fields']);
+        $rules = array_map(fn ($f) => explode('|', $f[2]), $config['fields']);
         if ($kind === 'rewards') {
             $rules['value'] = match ($request->input('kind')) {
                 'frame', 'name' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
@@ -82,10 +82,10 @@ class ContentController extends Controller
         }
         $item->fill($data)->save();
         if ($kind === 'events' && ! $id) {
-            User::where('event_alerts', true)->get()->each(fn(User $u) => Activity::send($u, 'Event baru: ' . $item->title, '/event'));
+            User::where('event_alerts', true)->get()->each(fn (User $u) => Activity::send($u, 'Event baru: '.$item->title, '/event'));
         }
 
-        return redirect('/admin/content/' . $kind)->with('ok', $config['label'] . ' disimpan.');
+        return redirect('/admin/content/'.$kind)->with('ok', $config['label'].' disimpan.');
     }
 
     public function destroy(string $kind, int $id)
@@ -97,6 +97,6 @@ class ContentController extends Controller
         }
         $item->delete();
 
-        return redirect('/admin/content/' . $kind)->with('ok', $config['label'] . ' dihapus.');
+        return redirect('/admin/content/'.$kind)->with('ok', $config['label'].' dihapus.');
     }
 }

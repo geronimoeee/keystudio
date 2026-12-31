@@ -46,7 +46,7 @@ class AccountController extends Controller
     {
         $request->merge(['email' => Str::lower((string) $request->input('email'))]);
         $data = $request->validate([
-            'email' => ['required', 'email', 'max:190', 'unique:users', fn($a, $value, $fail) => ! $request->user()->can('admin') && ! str_ends_with((string) $value, '@gmail.com') && $fail('Pakai alamat Gmail (@gmail.com).'), fn($a, $value, $fail) => User::mailboxTaken((string) $value, $request->user()->id) && $fail('Email itu sudah dipakai akun lain.'), fn($a, $value, $fail) => User::mailboxBanned((string) $value) && $fail('Email itu diblokir.')],
+            'email' => ['required', 'email', 'max:190', 'unique:users', fn ($a, $value, $fail) => ! $request->user()->can('admin') && ! str_ends_with((string) $value, '@gmail.com') && $fail('Pakai alamat Gmail (@gmail.com).'), fn ($a, $value, $fail) => User::mailboxTaken((string) $value, $request->user()->id) && $fail('Email itu sudah dipakai akun lain.'), fn ($a, $value, $fail) => User::mailboxBanned((string) $value) && $fail('Email itu diblokir.')],
             'current_password' => 'required|current_password',
         ]);
 
@@ -89,7 +89,7 @@ class AccountController extends Controller
         abort_unless($request->user()->can('admin'), 403);
         $request->merge(['recovery_email' => Str::lower((string) $request->input('recovery_email'))]);
         $email = $request->validate([
-            'recovery_email' => ['required', 'email', 'max:190', fn($a, $value, $fail) => str_ends_with((string) $value, '.test') && $fail('Pakai alamat yang punya kotak surat asli.')],
+            'recovery_email' => ['required', 'email', 'max:190', fn ($a, $value, $fail) => str_ends_with((string) $value, '.test') && $fail('Pakai alamat yang punya kotak surat asli.')],
             'current_password' => 'required|current_password',
         ])['recovery_email'];
         if ($error = Otp::throttle('recovery', $email) ?? Otp::send('recovery', $email, 'email pemulihan', name: $request->user()->name)) {
@@ -134,7 +134,7 @@ class AccountController extends Controller
             $id = $request->user()->id;
             // One update with the date check inside, so two quick clicks cannot both count.
             $claimed = User::whereKey($id)
-                ->where(fn($q) => $q->whereNull('daily_claimed_on')->orWhere('daily_claimed_on', '<', today()->toDateString()))
+                ->where(fn ($q) => $q->whereNull('daily_claimed_on')->orWhere('daily_claimed_on', '<', today()->toDateString()))
                 ->update(['daily_claimed_on' => today()->toDateString()]);
             if (! $claimed) {
                 return 'XP hari ini sudah diklaim.';

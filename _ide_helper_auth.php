@@ -10,7 +10,5 @@ namespace Illuminate\Contracts\Auth {
      * @method bool check()
      * @method bool guest()
      */
-    interface Factory
-    {
-    }
+    interface Factory {}
 }

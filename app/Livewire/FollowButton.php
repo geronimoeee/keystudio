@@ -9,7 +9,8 @@ use Livewire\Component;
 
 class FollowButton extends Component
 {
-    #[Locked] public int $userId;
+    #[Locked]
+    public int $userId;
 
     public function toggleFollow()
     {

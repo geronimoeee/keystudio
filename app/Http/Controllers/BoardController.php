@@ -16,7 +16,7 @@ class BoardController extends Controller
 {
     public function jobs(Request $request)
     {
-        return view('jobs', ['vacancies' => Vacancy::with('user')->when((int) $request->query('lowongan'), fn($q, $id) => $q->whereKey($id))->latest()->paginate(10)]);
+        return view('jobs', ['vacancies' => Vacancy::with('user')->when((int) $request->query('lowongan'), fn ($q, $id) => $q->whereKey($id))->latest()->paginate(10)]);
     }
 
     public function storeJob(Request $request)
@@ -50,7 +50,7 @@ class BoardController extends Controller
     public function storePhoto(Request $request)
     {
         if ($request->user()->photos()->count() >= self::MAX_PHOTOS) {
-            return back()->withErrors(['photo' => 'Galeri sudah penuh, maksimal ' . self::MAX_PHOTOS . ' foto.']);
+            return back()->withErrors(['photo' => 'Galeri sudah penuh, maksimal '.self::MAX_PHOTOS.' foto.']);
         }
         $data = $request->validate(['photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120', 'caption' => 'nullable|string|max:150']);
         $request->user()->photos()->create(['path' => $request->file('photo')->store('photos', 'public'), 'caption' => $data['caption'] ?? null]);
@@ -87,7 +87,7 @@ class BoardController extends Controller
             if ($owned && $request->boolean('off')) {
                 $user->rewards()->updateExistingPivot($reward->id, ['active' => false]);
 
-                return $reward->name . ' dilepas.';
+                return $reward->name.' dilepas.';
             }
             if (! $owned && $user->coins() < $reward->cost) {
                 return 'KeyCoins belum cukup.';
@@ -99,11 +99,11 @@ class BoardController extends Controller
             if ($owned) {
                 $user->rewards()->updateExistingPivot($reward->id, ['active' => true, 'updated_at' => now()]);
 
-                return $reward->name . ' dipakai.';
+                return $reward->name.' dipakai.';
             }
             $user->rewards()->attach($reward->id, ['cost' => $reward->cost]);
 
-            return $reward->name . ' berhasil ditukar.';
+            return $reward->name.' berhasil ditukar.';
         });
 
         return back()->with('ok', $message);

@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
             $p = $users[$i % 3]->projects()->create([
                 'slug' => Project::slugFor($title), 'title' => $title, 'type' => $type, 'category' => Project::CATEGORIES[0],
                 'summary' => "Contoh karya $title untuk mencoba tampilan.",
-                'description' => "Ini data contoh. Ganti atau hapus setelah kamu mengunggah karya sendiri.",
+                'description' => 'Ini data contoh. Ganti atau hapus setelah kamu mengunggah karya sendiri.',
                 'platforms' => $platforms, 'members' => $i % 3 === 1 ? ['Anggota Contoh'] : [],
             ]);
             $p->views = 10 + $i * 7;

@@ -7,10 +7,10 @@ use App\Models\Event;
 use App\Models\Project;
 use App\Models\Reward;
 use App\Models\Service;
+use App\Models\User;
 use App\Support\Visits;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Models\User;
 
 class PageController extends Controller
 {
@@ -18,7 +18,7 @@ class PageController extends Controller
     {
         // Same section order as the original home page.
         $byType = collect(['Web Application', 'Mobile App (Android)', 'Desktop App (Windows)', 'Desktop App (MacOS)', 'Game (Mobile)', 'Game (PC/Console)'])
-            ->mapWithKeys(fn($type) => [$type => Project::published()->forCard()->where('type', $type)->latest()->take(8)->get()])
+            ->mapWithKeys(fn ($type) => [$type => Project::published()->forCard()->where('type', $type)->latest()->take(8)->get()])
             ->filter->isNotEmpty();
 
         return view('home', [
@@ -35,7 +35,7 @@ class PageController extends Controller
     public function leaderboard()
     {
         return view('leaderboard', [
-            'people' => User::creators()->get()->sortByDesc(fn(User $u) => $u->xp())->take(100)->values(),
+            'people' => User::creators()->get()->sortByDesc(fn (User $u) => $u->xp())->take(100)->values(),
             'works' => Project::published()->forCard()->orderByDesc('likes_count')->orderByDesc('views')->take(12)->get(),
         ]);
     }
@@ -45,7 +45,7 @@ class PageController extends Controller
         abort_unless($project->visibleTo(auth()->user()), 404);
 
         // Count one view per visitor per day.
-        if ($project->verified && auth()->id() !== $project->user_id && Visits::first('project:' . $project->id)) {
+        if ($project->verified && auth()->id() !== $project->user_id && Visits::first('project:'.$project->id)) {
             $project->increment('views');
         }
 
@@ -54,7 +54,7 @@ class PageController extends Controller
 
     public function profile(User $user)
     {
-        $people = fn($relation) => $user->$relation()->get()->map(fn(User $u) => [
+        $people = fn ($relation) => $user->$relation()->get()->map(fn (User $u) => [
             'id' => $u->id,
             'name' => $u->name,
             'headline' => $u->headline,
@@ -64,18 +64,18 @@ class PageController extends Controller
         // Email is for the account itself. Unverified works also show to the hub owner.
         $private = auth()->id() === $user->id;
         // One view per visitor per day, for the owner's chart.
-        if (! $private && Visits::first('profile:' . $user->id)) {
+        if (! $private && Visits::first('profile:'.$user->id)) {
             $row = ['user_id' => $user->id, 'day' => today()->toDateString()];
             DB::table('profile_views')->insertOrIgnore($row + ['views' => 0]);
             DB::table('profile_views')->where($row)->increment('views');
         }
         $allWorks = $private || (bool) auth()->user()?->can('admin');
-        $projects = $user->projects()->when(! $allWorks, fn($q) => $q->published())->forCard()->latest()->get();
+        $projects = $user->projects()->when(! $allWorks, fn ($q) => $q->published())->forCard()->latest()->get();
 
         return view('profile', [
             'user' => $user,
             'private' => $private,
-            'services' => $user->services()->when(! $allWorks, fn($q) => $q->published())->latest()->get(),
+            'services' => $user->services()->when(! $allWorks, fn ($q) => $q->published())->latest()->get(),
             'photos' => $user->photos,
             'projects' => $projects,
             'followers' => $people('followers'),
@@ -90,20 +90,20 @@ class PageController extends Controller
     public function articles(Request $request)
     {
         $search = trim((string) $request->query('search'));
-        $like = '%' . addcslashes($search, '%_\\') . '%';
+        $like = '%'.addcslashes($search, '%_\\').'%';
         $category = (string) $request->query('category');
 
         return view('pages.articles', [
             'category' => $category,
-            'articles' => Article::when($search !== '', fn($q) => $q->where(fn($w) => $w->where('title', 'like', $like)->orWhere('excerpt', 'like', $like)))
-                ->when($category !== '', fn($q) => $q->where('category', $category))
+            'articles' => Article::when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('excerpt', 'like', $like)))
+                ->when($category !== '', fn ($q) => $q->where('category', $category))
                 ->latest()->paginate(9)->withQueryString(),
         ]);
     }
 
     public function article(Article $article)
     {
-        if (Visits::first('article:' . $article->id)) {
+        if (Visits::first('article:'.$article->id)) {
             $article->increment('views');
         }
 

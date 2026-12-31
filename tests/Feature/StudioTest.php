@@ -3,99 +3,100 @@
 use App\Livewire\Explore;
 use App\Livewire\GlobalSearch;
 use App\Livewire\ProjectShow;
-use App\Models\Report;
-use App\Models\Project;
 use App\Models\Article;
 use App\Models\Photo;
+use App\Models\Project;
+use App\Models\Report;
 use App\Models\Reward;
 use App\Models\Service;
-use App\Models\Vacancy;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Livewire\Livewire;
+use App\Models\Vacancy;
 use App\Notifications\OtpCode;
 use App\Notifications\Welcome;
 use App\Support\Otp;
-use Illuminate\Support\Facades\Cache;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class StudioTest extends TestCase
 {
     use RefreshDatabase;
 
-public function test_public_pages(): void
-{
-    $this->seed();
-    $project = Project::first();
+    public function test_public_pages(): void
+    {
+        $this->seed();
+        $project = Project::first();
 
-    foreach (['/', '/explore', '/project/'.$project->slug, '/u/'.$project->user_id, '/kreator/login', '/kreator/register', '/about'] as $url) {
-        $this->get($url)->assertOk()->assertDontSee('septalabs', false);
+        foreach (['/', '/explore', '/project/'.$project->slug, '/u/'.$project->user_id, '/kreator/login', '/kreator/register', '/about'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('septalabs', false);
+        }
     }
-}
 
-public function test_work_lifecycle(): void
-{
-    Storage::fake('public');
-    Notification::fake();
-    $this->get('/kreator/register');
-    $this->post('/kreator/register', [
-        'name' => 'Tes', 'gender' => 'Laki-laki', 'email' => 'tes@gmail.com',
-        'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'captcha' => session('captcha'),
-    ])->assertRedirect('/kreator/verify');
-    $this->assertGuest();
-    $this->assertSame(0, User::where('email', 'tes@gmail.com')->count());
-    $this->post('/kreator/verify', ['otp' => '000000'])->assertSessionHasErrors('otp');
-    $this->post('/kreator/verify', ['otp' => $this->codeSentTo('tes@gmail.com')])->assertRedirect('/kreator/dashboard');
-    $this->assertAuthenticated();
+    public function test_work_lifecycle(): void
+    {
+        Storage::fake('public');
+        Notification::fake();
+        $this->get('/kreator/register');
+        $this->post('/kreator/register', [
+            'name' => 'Tes', 'gender' => 'Laki-laki', 'email' => 'tes@gmail.com',
+            'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'captcha' => session('captcha'),
+        ])->assertRedirect('/kreator/verify');
+        $this->assertGuest();
+        $this->assertSame(0, User::where('email', 'tes@gmail.com')->count());
+        $this->post('/kreator/verify', ['otp' => '000000'])->assertSessionHasErrors('otp');
+        $this->post('/kreator/verify', ['otp' => $this->codeSentTo('tes@gmail.com')])->assertRedirect('/kreator/dashboard');
+        $this->assertAuthenticated();
 
-    $data = ['title' => 'Karya Tes', 'category' => Project::CATEGORIES[0], 'type' => Project::TYPES[0], 'summary' => 'r', 'description' => 'd', 'platforms' => 'Android, Web', 'youtube_url' => 'dQw4w9WgXcQ', 'demo_url' => 'https://example.com'];
-    $this->post('/kreator/projects', $data + $this->workFields())->assertSessionHasNoErrors();
-    $project = Project::sole();
-    $this->assertSame(['Android', 'Web'], $project->platforms);
-    Storage::disk('public')->assertExists($project->thumbnail);
+        $data = ['title' => 'Karya Tes', 'category' => Project::CATEGORIES[0], 'type' => Project::TYPES[0], 'summary' => 'r', 'description' => 'd', 'platforms' => 'Android, Web', 'youtube_url' => 'dQw4w9WgXcQ', 'demo_url' => 'https://example.com'];
+        $this->post('/kreator/projects', $data + $this->workFields())->assertSessionHasNoErrors();
+        $project = Project::sole();
+        $this->assertSame(['Android', 'Web'], $project->platforms);
+        Storage::disk('public')->assertExists($project->thumbnail);
 
-    $this->get('/kreator/my-projects')->assertOk()->assertSee('Karya Tes');
-    $this->get('/kreator/projects/create')->assertOk();
-    $this->get('/kreator/projects/'.$project->id.'/edit')->assertOk();
-    $this->put('/kreator/projects/'.$project->id, ['title' => 'Baru'] + $data)->assertRedirect();
-    $this->assertSame('Baru', $project->fresh()->title);
+        $this->get('/kreator/my-projects')->assertOk()->assertSee('Karya Tes');
+        $this->get('/kreator/projects/create')->assertOk();
+        $this->get('/kreator/projects/'.$project->id.'/edit')->assertOk();
+        $this->put('/kreator/projects/'.$project->id, ['title' => 'Baru'] + $data)->assertRedirect();
+        $this->assertSame('Baru', $project->fresh()->title);
 
-    $this->delete('/kreator/projects/'.$project->id)->assertRedirect('/kreator/my-projects');
-    $this->assertSame(0, Project::count());
-    Storage::disk('public')->assertMissing($project->thumbnail);
-}
+        $this->delete('/kreator/projects/'.$project->id)->assertRedirect('/kreator/my-projects');
+        $this->assertSame(0, Project::count());
+        Storage::disk('public')->assertMissing($project->thumbnail);
+    }
 
-public function test_guards(): void
-{
-    $this->seed();
-    $this->get('/kreator/login');
-    $this->post('/kreator/login', ['email' => 'demo@example.com', 'password' => 'password123', 'captcha' => 999])->assertSessionHasErrors('captcha');
-    $this->assertGuest();
+    public function test_guards(): void
+    {
+        $this->seed();
+        $this->get('/kreator/login');
+        $this->post('/kreator/login', ['email' => 'demo@example.com', 'password' => 'password123', 'captcha' => 999])->assertSessionHasErrors('captcha');
+        $this->assertGuest();
 
-    $project = Project::first();
-    $other = User::where('id', '!=', $project->user_id)->first();
-    $this->actingAs($other)->delete('/kreator/projects/'.$project->id)->assertForbidden();
-}
+        $project = Project::first();
+        $other = User::where('id', '!=', $project->user_id)->first();
+        $this->actingAs($other)->delete('/kreator/projects/'.$project->id)->assertForbidden();
+    }
 
-public function test_gallery_likes_reviews(): void
-{
-    $this->seed();
-    Livewire::test(Explore::class)->set('search', 'Kasir')->assertSee('Kasir Warung')->assertDontSee('Jejak Kota')
-        ->call('resetFilters')->call('filterByType', 'Web Application')->assertSee('Stok Toko')->assertDontSee('Kasir Warung')
-        ->call('setViewMode', 'compact')->assertSee('Stok Toko');
+    public function test_gallery_likes_reviews(): void
+    {
+        $this->seed();
+        Livewire::test(Explore::class)->set('search', 'Kasir')->assertSee('Kasir Warung')->assertDontSee('Jejak Kota')
+            ->call('resetFilters')->call('filterByType', 'Web Application')->assertSee('Stok Toko')->assertDontSee('Kasir Warung')
+            ->call('setViewMode', 'compact')->assertSee('Stok Toko');
 
-    $project = Project::first();
-    Livewire::test(ProjectShow::class, ['projectId' => $project->id])->call('toggleLike')->assertRedirect('/kreator/login');
+        $project = Project::first();
+        Livewire::test(ProjectShow::class, ['projectId' => $project->id])->call('toggleLike')->assertRedirect('/kreator/login');
 
-    Livewire::actingAs(User::where('id', '!=', $project->user_id)->first())->test(ProjectShow::class, ['projectId' => $project->id])
-        ->call('toggleLike')->call('setTab', 'reviews')->set('body', 'Mantap')->call('addReview')->assertSee('Mantap');
-    $this->assertSame(1, $project->likers()->count());
-}
+        Livewire::actingAs(User::where('id', '!=', $project->user_id)->first())->test(ProjectShow::class, ['projectId' => $project->id])
+            ->call('toggleLike')->call('setTab', 'reviews')->set('body', 'Mantap')->call('addReview')->assertSee('Mantap');
+        $this->assertSame(1, $project->likers()->count());
+    }
 
     public function test_key_hub_is_for_the_owner_only(): void
     {
@@ -163,13 +164,13 @@ public function test_gallery_likes_reviews(): void
         $code = '';
         Notification::assertSentOnDemand(OtpCode::class, function (OtpCode $n) use (&$code) {
             $code = $n->code;
-            $this->assertStringContainsString('Halo, Rani!', (string) $n->toMail(new \stdClass)->render());
+            $this->assertStringContainsString('Halo, Rani!', (string) $n->toMail(new stdClass)->render());
 
             return true;
         });
         $this->post('/kreator/verify', ['otp' => $code])->assertRedirect('/kreator/dashboard');
         Notification::assertSentOnDemandTimes(Welcome::class, 1);
-        $this->assertStringContainsString('Rani', (string) (new Welcome('Rani Contoh'))->toMail(new \stdClass)->render());
+        $this->assertStringContainsString('Rani', (string) (new Welcome('Rani Contoh'))->toMail(new stdClass)->render());
 
         $this->assertSame('Klik', OtpCode::firstName('Klik http://jahat.example sekarang'));
         $this->assertSame('httpjahatexample', OtpCode::firstName('http://jahat.example'));
@@ -581,8 +582,8 @@ public function test_gallery_likes_reviews(): void
         $this->flushSession()->actingAs($visitor)->get('/project/'.$work->slug)->assertSee('Laporkan');
         $this->flushSession()->actingAs($visitor)->post('/project/'.$work->slug.'/report', ['reason' => 'Jiplakan'])->assertRedirect();
         $this->flushSession()->actingAs($owner)->get('/admin')->assertSee('Laporan Masuk')->assertSee('Jiplakan');
-        $this->flushSession()->actingAs($owner)->delete('/admin/reports/'.\App\Models\Report::first()->id)->assertRedirect();
-        $this->assertSame(0, \App\Models\Report::count());
+        $this->flushSession()->actingAs($owner)->delete('/admin/reports/'.Report::first()->id)->assertRedirect();
+        $this->assertSame(0, Report::count());
 
         $work->forceFill(['needs_recheck' => true])->save();
         $this->assertSame(1, Project::needsOwner()->count());
@@ -608,7 +609,7 @@ public function test_gallery_likes_reviews(): void
     public function test_cosmetics_can_be_taken_off(): void
     {
         $user = $this->person('Rina', ['base_coins' => 100]);
-        $frame = \App\Models\Reward::create(['name' => 'Emas', 'kind' => 'frame', 'value' => '#ffcc00', 'cost' => 20, 'description' => 'd']);
+        $frame = Reward::create(['name' => 'Emas', 'kind' => 'frame', 'value' => '#ffcc00', 'cost' => 20, 'description' => 'd']);
         $this->flushSession()->actingAs($user)->post('/kreator/rewards/'.$frame->id);
         $this->assertNotNull($user->equipped('frame'));
         $this->flushSession()->actingAs($user)->get('/kreator/rewards')->assertSee('LEPAS');
@@ -639,7 +640,7 @@ public function test_gallery_likes_reviews(): void
         $user = $this->person('Rina');
         $this->flushSession()->actingAs($user)->post('/kreator/services', ['title' => 'Jasa Web', 'category' => 'jasa_web', 'price_type' => 'negotiable', 'description' => 'd', 'whatsapp' => '081234567890',
             'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ', 'screenshots' => [UploadedFile::fake()->image('1.png'), UploadedFile::fake()->image('2.png')]])->assertSessionHasNoErrors();
-        $service = \App\Models\Service::first();
+        $service = Service::first();
         $this->assertCount(2, $service->screenshots);
         $this->get('/services/'.$service->slug)->assertSee('youtube-nocookie.com/embed/dQw4w9WgXcQ', false)->assertSee($service->screenshots[0]);
         $this->flushSession()->actingAs($user)->delete('/kreator/services/'.$service->slug);
@@ -733,7 +734,7 @@ public function test_gallery_likes_reviews(): void
         $this->post('/kreator/forgot-password', [])->assertSessionHasErrors(['email' => 'Email wajib diisi.']);
 
         $this->app['env'] = 'production';
-        (new \Database\Seeders\DatabaseSeeder)->run();
+        (new DatabaseSeeder)->run();
         $this->assertSame(0, User::count());
     }
 

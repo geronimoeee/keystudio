@@ -9,10 +9,15 @@ use Livewire\Component;
 
 class ProjectShow extends Component
 {
-    #[Locked] public int $projectId;
+    #[Locked]
+    public int $projectId;
+
     public string $tab = 'description';
+
     public bool $showLikes = false;
+
     public int $rating = 5;
+
     public string $body = '';
 
     public function setTab(string $tab): void
@@ -20,7 +25,10 @@ class ProjectShow extends Component
         $this->tab = in_array($tab, ['description', 'specs', 'team', 'reviews'], true) ? $tab : 'description';
     }
 
-    public function openLikesList(): void { $this->showLikes = true; }
+    public function openLikesList(): void
+    {
+        $this->showLikes = true;
+    }
 
     public function toggleLike()
     {

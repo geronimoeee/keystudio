@@ -12,15 +12,29 @@ class Explore extends Component
 {
     use WithPagination;
 
-    #[Url] public string $search = '';
-    #[Url] public string $type = '';
-    #[Url] public string $platform = '';
-    #[Url] public string $year = '';
-    #[Url] public string $sort = 'latest';
+    #[Url]
+    public string $search = '';
+
+    #[Url]
+    public string $type = '';
+
+    #[Url]
+    public string $platform = '';
+
+    #[Url]
+    public string $year = '';
+
+    #[Url]
+    public string $sort = 'latest';
+
     public int $perPage = 18;
+
     public string $viewMode = 'grid';
+
     public bool $onlyTeam = false;
+
     public bool $onlyDemo = false;
+
     public bool $onlyVideo = false;
 
     public function updated($name): void
@@ -47,11 +61,23 @@ class Explore extends Component
         $this->viewMode = $mode === 'compact' ? 'compact' : 'grid';
     }
 
-    public function toggleTeam(): void { $this->onlyTeam = ! $this->onlyTeam; $this->resetPage(); }
+    public function toggleTeam(): void
+    {
+        $this->onlyTeam = ! $this->onlyTeam;
+        $this->resetPage();
+    }
 
-    public function toggleDemo(): void { $this->onlyDemo = ! $this->onlyDemo; $this->resetPage(); }
+    public function toggleDemo(): void
+    {
+        $this->onlyDemo = ! $this->onlyDemo;
+        $this->resetPage();
+    }
 
-    public function toggleVideo(): void { $this->onlyVideo = ! $this->onlyVideo; $this->resetPage(); }
+    public function toggleVideo(): void
+    {
+        $this->onlyVideo = ! $this->onlyVideo;
+        $this->resetPage();
+    }
 
     public function resetFilters(): void
     {

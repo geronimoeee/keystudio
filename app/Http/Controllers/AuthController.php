@@ -59,9 +59,9 @@ class AuthController extends Controller
         $this->checkCaptcha($request);
         $request->merge(['email' => Str::lower((string) $request->input('email'))]);
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:100', fn($a, $value, $fail) => User::reserved($value) && $fail('Nama itu tidak bisa dipakai.')],
+            'name' => ['required', 'string', 'max:100', fn ($a, $value, $fail) => User::reserved($value) && $fail('Nama itu tidak bisa dipakai.')],
             'gender' => 'required|in:Laki-laki,Perempuan',
-            'email' => ['required', 'email', 'max:190', fn($a, $value, $fail) => ! str_ends_with(Str::lower((string) $value), '@gmail.com') && $fail('Pakai alamat Gmail (@gmail.com).'), fn($a, $value, $fail) => User::mailboxTaken((string) $value) && $fail('Email itu sudah terdaftar.'), fn($a, $value, $fail) => User::mailboxBanned((string) $value) && $fail('Email itu diblokir.')],
+            'email' => ['required', 'email', 'max:190', fn ($a, $value, $fail) => ! str_ends_with(Str::lower((string) $value), '@gmail.com') && $fail('Pakai alamat Gmail (@gmail.com).'), fn ($a, $value, $fail) => User::mailboxTaken((string) $value) && $fail('Email itu sudah terdaftar.'), fn ($a, $value, $fail) => User::mailboxBanned((string) $value) && $fail('Email itu diblokir.')],
             'password' => 'required|string|min:8|confirmed',
         ]);
         $data['password'] = Hash::make($data['password']);
@@ -72,7 +72,7 @@ class AuthController extends Controller
         $request->session()->put('pending', $data);
         $request->session()->put('otp_sent_at', now()->getTimestamp());
 
-        return redirect('/kreator/verify')->with('status', 'Kode OTP dikirim ke ' . $data['email'] . '.');
+        return redirect('/kreator/verify')->with('status', 'Kode OTP dikirim ke '.$data['email'].'.');
     }
 
     public function showVerify(Request $request)
@@ -93,7 +93,7 @@ class AuthController extends Controller
         }
         $wait = 60 - (now()->getTimestamp() - $request->session()->get('otp_sent_at', 0));
         if ($wait > 0) {
-            return back()->with('status', 'Tunggu ' . $wait . ' detik sebelum minta kode baru.');
+            return back()->with('status', 'Tunggu '.$wait.' detik sebelum minta kode baru.');
         }
         $error = Otp::throttle('register', $pending['email']) ?? Otp::send('register', $pending['email'], 'pendaftaran', name: $pending['name']);
         if (! $error) {

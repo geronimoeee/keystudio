@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\User;
-use App\Support\RichText;
 use App\Notifications\Activity;
+use App\Support\RichText;
 use App\Support\Wa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -26,7 +26,7 @@ class ProjectController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100', $this->notReserved($request)],
             'bio' => 'nullable|string|max:500',
-            'username' => ['nullable', 'alpha_dash', 'max:30', 'unique:users,username,' . $request->user()->id, $this->notReserved($request)],
+            'username' => ['nullable', 'alpha_dash', 'max:30', 'unique:users,username,'.$request->user()->id, $this->notReserved($request)],
             'skills' => 'nullable|string|max:300',
             'open_to_collab' => 'boolean',
             'domicile' => 'nullable|string|max:100',
@@ -97,20 +97,20 @@ class ProjectController extends Controller
     public function mine(Request $request)
     {
         $user = $request->user();
-        $input = fn(string $key) => is_string($request->query($key)) ? trim($request->query($key)) : '';
+        $input = fn (string $key) => is_string($request->query($key)) ? trim($request->query($key)) : '';
         [$role, $status, $search] = [$input('peran'), $input('status'), $input('q')];
         $joined = $user->invitedProjects()->wherePivotNotNull('accepted_at')->where('projects.verified', true)->pluck('projects.id');
-        $all = fn() => Project::forCard()->where(fn($q) => match ($role) {
+        $all = fn () => Project::forCard()->where(fn ($q) => match ($role) {
             'owner' => $q->where('projects.user_id', $user->id),
             'member' => $q->whereIn('projects.id', $joined),
             default => $q->where('projects.user_id', $user->id)->orWhereIn('projects.id', $joined),
         });
         $projects = $all()
-            ->when($search !== '', fn($q) => $q->where('title', 'like', '%' . addcslashes($search, '%_\\') . '%'))
-            ->when($status === 'live', fn($q) => $q->published())
-            ->when($status === 'menunggu', fn($q) => $q->pending())
-            ->when($status === 'ditolak', fn($q) => $q->where('verified', false)->whereNotNull('review_note'))
-            ->when($status === 'draft', fn($q) => $q->where('draft', true))
+            ->when($search !== '', fn ($q) => $q->where('title', 'like', '%'.addcslashes($search, '%_\\').'%'))
+            ->when($status === 'live', fn ($q) => $q->published())
+            ->when($status === 'menunggu', fn ($q) => $q->pending())
+            ->when($status === 'ditolak', fn ($q) => $q->where('verified', false)->whereNotNull('review_note'))
+            ->when($status === 'draft', fn ($q) => $q->where('draft', true))
             ->latest()->paginate(9)->withQueryString();
 
         return view('my-projects', [
@@ -129,11 +129,11 @@ class ProjectController extends Controller
         if (mb_strlen($q) < 2) {
             return response()->json([]);
         }
-        $like = '%' . addcslashes($q, '%_\\') . '%';
+        $like = '%'.addcslashes($q, '%_\\').'%';
 
         return response()->json(User::creators()->whereNotNull('username')->whereKeyNot($request->user()->id)
-            ->where(fn($w) => $w->where('name', 'like', $like)->orWhere('username', 'like', $like))
-            ->take(6)->get()->map(fn(User $u) => ['name' => $u->name, 'username' => $u->username, 'avatar' => $u->avatarUrl()]));
+            ->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('username', 'like', $like))
+            ->take(6)->get()->map(fn (User $u) => ['name' => $u->name, 'username' => $u->username, 'avatar' => $u->avatarUrl()]));
     }
 
     public function create()
@@ -211,7 +211,7 @@ class ProjectController extends Controller
             return redirect('/kreator/my-projects')->with('ok', 'Draft disimpan.');
         }
 
-        return redirect('/project/' . $project->slug)->with('ok', $project->verified ? 'Karya terbit.' : 'Karya tersimpan, menunggu verifikasi Key.');
+        return redirect('/project/'.$project->slug)->with('ok', $project->verified ? 'Karya terbit.' : 'Karya tersimpan, menunggu verifikasi Key.');
     }
 
     /** Ids behind the invited usernames; null when the form did not send the field. */
@@ -222,11 +222,11 @@ class ProjectController extends Controller
         }
         $request->validate(['invites' => 'nullable|string|max:500']);
         $names = collect(explode(',', (string) $request->input('invites')))
-            ->map(fn($name) => ltrim(Str::lower(trim($name)), '@'))->filter()->unique();
+            ->map(fn ($name) => ltrim(Str::lower(trim($name)), '@'))->filter()->unique();
         $found = User::whereIn('username', $names)->get();
-        $missing = $names->diff($found->map(fn(User $u) => Str::lower($u->username)));
+        $missing = $names->diff($found->map(fn (User $u) => Str::lower($u->username)));
         if ($missing->isNotEmpty()) {
-            throw ValidationException::withMessages(['invites' => 'Username tidak ditemukan: ' . $missing->implode(', ')]);
+            throw ValidationException::withMessages(['invites' => 'Username tidak ditemukan: '.$missing->implode(', ')]);
         }
 
         return $found->where('id', '!=', $request->user()->id)->pluck('id')->all();
@@ -241,7 +241,7 @@ class ProjectController extends Controller
         }
         $people = $wasDraft ? $project->invitees()->wherePivotNull('accepted_at')->get() : User::findMany($added);
         foreach ($people as $user) {
-            Activity::send($user, $project->user->name . ' mengundangmu ke tim ' . $project->title . '.', '/kreator/dashboard#undangan');
+            Activity::send($user, $project->user->name.' mengundangmu ke tim '.$project->title.'.', '/kreator/dashboard#undangan');
         }
     }
 
@@ -263,12 +263,12 @@ class ProjectController extends Controller
     /** Sending needs every starred field; a draft only needs its title. */
     private function validated(Request $request, Project $project, bool $draft): array
     {
-        $need = fn($has = false) => $draft || $has ? 'nullable' : 'required';
+        $need = fn ($has = false) => $draft || $has ? 'nullable' : 'required';
         $image = ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'];
         $data = $request->validate([
             'title' => 'required|string|max:200',
-            'category' => $need() . '|in:' . implode(',', Project::CATEGORIES),
-            'type' => $need() . '|in:' . implode(',', Project::TYPES),
+            'category' => $need().'|in:'.implode(',', Project::CATEGORIES),
+            'type' => $need().'|in:'.implode(',', Project::TYPES),
             'summary' => [$need(), 'string', 'max:300'],
             'description' => [$need(), 'string', 'max:30000', function (string $attribute, mixed $value, \Closure $fail) {
                 if (trim(str_replace("\u{a0}", ' ', html_entity_decode(strip_tags((string) $value)))) === '') {
@@ -315,7 +315,7 @@ class ProjectController extends Controller
             }
         }
         if ($request->hasFile('screenshots')) {
-            $data['screenshots'] = array_map(fn($f) => $f->store('screenshots', 'public'), $request->file('screenshots'));
+            $data['screenshots'] = array_map(fn ($f) => $f->store('screenshots', 'public'), $request->file('screenshots'));
         }
 
         return $data;

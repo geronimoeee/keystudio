@@ -114,7 +114,7 @@ class DashboardTest extends TestCase
         $lead = $this->person('Rina');
         $mate = $this->person('Budi');
         $data = ['title' => 'Karya Tim', 'category' => Project::CATEGORIES[0], 'type' => Project::TYPES[0], 'summary' => 'r', 'description' => 'd'] + $this->workFields();
-        \Illuminate\Support\Facades\Storage::fake('public');
+        Storage::fake('public');
         $this->actingAs($lead)->post('/kreator/projects', $data + ['invites' => 'siapa'])->assertSessionHasErrors('invites');
         $this->assertSame(0, Project::count());
         $this->post('/kreator/projects', $data + ['invites' => '@'.$mate->username.', '.$lead->username])->assertSessionHasNoErrors();
