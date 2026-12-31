@@ -1,12 +1,14 @@
 // Phone photos are bigger than the upload limit: shrink them in the browser before sending.
+// Every JPEG is drawn again, also a small one, because the original can carry the place it was taken.
 // batas is the size a file may keep; forms with many pictures pass a smaller one so the whole request fits.
 window.kecilkanFoto = async function (input, sisi, batas) {
     batas = batas || 1.5 * 1048576;
     var files = Array.from(input.files);
-    if (!files.some(function (f) { return f.size > batas; })) return;
+    var perlu = function (f) { return f.size > batas || f.type === 'image/jpeg'; };
+    if (!files.some(perlu)) return;
     var kotak = new DataTransfer();
     for (var file of files) {
-        if (file.size > batas) {
+        if (perlu(file)) {
             try {
                 var bmp = await createImageBitmap(file);
                 var skala = Math.min(1, sisi / Math.max(bmp.width, bmp.height));

@@ -172,6 +172,9 @@ class AdminController extends Controller
 
     private function turnDown(Request $request, Model $item)
     {
+        if ($this->stale($item)) {
+            return back()->withErrors(['seen' => self::STALE]);
+        }
         $note = $request->validate(['note' => 'required|string|max:300'])['note'];
         $item->forceFill(['verified' => false, 'review_note' => $note, 'needs_recheck' => false])->save();
         $this->log($item, 'Ditolak', $note);

@@ -114,11 +114,11 @@ class ServiceController extends Controller
         return redirect('/kreator/services')->with('ok', 'Jasa dihapus.');
     }
 
-    /** Counts one contact per signed-in person, then opens WhatsApp. */
+    /** Counts one contact per signed-in person, then opens WhatsApp. A link on another site opens it without counting. */
     public function contact(Request $request, Service $service)
     {
         abort_unless($service->verified, 404);
-        if ($request->user() && $request->user()->id !== $service->user_id) {
+        if ($request->user() && $request->user()->id !== $service->user_id && $request->header('Sec-Fetch-Site') !== 'cross-site') {
             if ($service->contacts()->syncWithoutDetaching([$request->user()->id])['attached']) {
                 Activity::send($service->user, $request->user()->name.' menghubungi lewat WA soal '.$service->title.'.', '/kreator/services');
             }
