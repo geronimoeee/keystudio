@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Notifications\Welcome;
 use App\Support\Otp;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -119,7 +120,8 @@ class AuthController extends Controller
         if (User::mailboxTaken($pending['email'])) {
             throw ValidationException::withMessages(['otp' => 'Email itu sudah terdaftar. Silakan login.']);
         }
-        $user = User::create($pending);
+        // Two people with the same name can sign up in the same moment; the next try picks another username.
+        $user = retry(3, fn () => User::create($pending), 0, fn (\Throwable $e) => $e instanceof UniqueConstraintViolationException);
         $user->forceFill(['email_verified_at' => now()])->save();
         $request->session()->forget(['pending', 'otp_sent_at']);
         // The account already exists: a mail problem must not turn a successful sign-up into an error.
