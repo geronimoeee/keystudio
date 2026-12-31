@@ -3,8 +3,8 @@
 @section('page')
     <script src="/js/foto.js">
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/trix@2.0.8/dist/trix.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/trix@2.0.8/dist/trix.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/trix@2.1.21/dist/trix.css" integrity="sha384-oAhj/VjSAPg5z2AnFhyneewQ4UryiDlQ/9ad+mL4XWBj7N1oG6QplSzVzcddlmPA" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/trix@2.1.21/dist/trix.umd.min.js" integrity="sha384-tdgBGjrUQ25wuNt/6uNlJ/ldHujsA2vDcqG4B5O+6AM5PAz4dS0HeQ9StWQLUBqo" crossorigin="anonymous"></script>
     <style>
         .trix-button-group--file-tools {
             display: none !important;

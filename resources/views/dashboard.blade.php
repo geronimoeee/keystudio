@@ -60,7 +60,7 @@
             </div>
             <div class="relative h-72"><canvas id="analitik" role="img"
                     aria-label="XP didapat per hari dan jumlah profil dilihat, 7 hari terakhir"></canvas></div>
-            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
             <script>
                 (function() {
                     const week = {{ \Illuminate\Support\Js::from($week) }};
